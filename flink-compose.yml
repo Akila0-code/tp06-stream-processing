@@ -1,0 +1,36 @@
+services:
+  jobmanager:
+    image: tp06-flink:1.20.2
+    container_name: tp06-flink-jobmanager
+    command: jobmanager
+    ports:
+      - "8081:8081"
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        jobmanager.memory.process.size: 1024m
+    volumes:
+      - ./flink_window.sql:/opt/flink/sql/flink_window.sql:ro
+    mem_limit: 1300m
+    networks:
+      - kafka-network
+
+  taskmanager:
+    image: tp06-flink:1.20.2
+    container_name: tp06-flink-taskmanager
+    command: taskmanager
+    depends_on:
+      - jobmanager
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        taskmanager.numberOfTaskSlots: 1
+        taskmanager.memory.process.size: 1024m
+    mem_limit: 1300m
+    networks:
+      - kafka-network
+
+networks:
+  kafka-network:
+    external: true
+    name: tp06_spark_streaming_default
